@@ -352,7 +352,7 @@
                 <div class="stats-row"><span class="k">用时</span><span class="v" id="r-time">-</span></div>
                 <input type="text" id="playerName" placeholder="输入名字" maxlength="10">
                 <button class="btn-submit" onclick="submitScore()">提交成绩</button>
-                <button class="btn-again" onclick="startGame()">再来一局</button>
+                <button class="btn-again" onclick="backToStart()">再来一局</button>
             </div>
         </div>
     </div>
@@ -683,6 +683,11 @@
             speed = speeds[d];
             document.querySelectorAll('.controls .btn').forEach(b => b.classList.remove('active'));
             event.target.classList.add('active');
+        }
+
+        function backToStart() {
+            document.getElementById('gameOverModal').classList.remove('show');
+            document.getElementById('overlay').classList.remove('hidden');
         }
 
         async function submitScore() {
