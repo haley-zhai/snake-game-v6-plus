@@ -324,12 +324,6 @@
                 </div>
             </div>
 
-            <div class="controls">
-                <button class="btn active" onclick="setDifficulty('easy')">简单</button>
-                <button class="btn" onclick="setDifficulty('normal')">普通</button>
-                <button class="btn" onclick="setDifficulty('hard')">困难</button>
-            </div>
-
             <div class="leaderboard">
                 <h3>🏆 排行榜</h3>
                 <div class="lb-tabs">
@@ -479,12 +473,11 @@
         const GRID_SIZE = 20, TILE_COUNT = 17;
         let snake = [], food = {}, dx = 1, dy = 0, score = 0;
         let gameLoop = null, isGameOver = false, isPlaying = false;
-        let difficulty = 'easy', speed = 150;
+        let speed = 150; // 固定简单速度
         let gameStartTime = 0;
         let foodPulse = 0;
         let bgParticles = [];
-
-        const speeds = { easy: 150, normal: 100, hard: 60 };
+        let foodEaten = 0; // 吃食物计数器
 
         function initBgParticles() {
             bgParticles = [];
@@ -603,6 +596,7 @@
 
             if (head.x === food.x && head.y === food.y) {
                 score += 10;
+                foodEaten++;
                 document.getElementById('score').textContent = score;
                 if (score > highScore) {
                     highScore = score;
@@ -612,6 +606,12 @@
                 playSound('eat');
                 showFloat(head.x * GRID_SIZE + GRID_SIZE/2, head.y * GRID_SIZE, '+10');
                 placeFood();
+                // 每吃5个豆子，速度增加5%
+                if (foodEaten % 5 === 0) {
+                    speed = Math.max(40, Math.floor(speed * 0.95));
+                    clearInterval(gameLoop);
+                    gameLoop = setInterval(update, speed);
+                }
             } else {
                 snake.pop();
             }
@@ -629,6 +629,8 @@
             snake = [{ x: 5, y: 5 }, { x: 4, y: 5 }, { x: 3, y: 5 }];
             dx = 1; dy = 0;
             score = 0;
+            foodEaten = 0;
+            speed = 150; // 初始简单速度
             isGameOver = false;
             isPlaying = true;
             gameStartTime = Date.now();
@@ -677,13 +679,6 @@
         }
 
         function gameOver() { endGame('crash'); }
-
-        function setDifficulty(d) {
-            difficulty = d;
-            speed = speeds[d];
-            document.querySelectorAll('.controls .btn').forEach(b => b.classList.remove('active'));
-            event.target.classList.add('active');
-        }
 
         function backToStart() {
             document.getElementById('gameOverModal').classList.remove('show');
